@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ReseauWidget.MainWindow"
+        Title="Réseau" Width="326" SizeToContent="Height"
+        WindowDecorations="None" CanResize="False" Topmost="True"
+        Background="Transparent" TransparencyLevelHint="Transparent"
+        Icon="/Assets/reseau-widget.png">
+
+    <Window.Styles>
+        <StyleInclude Source="/Commun/Styles.axaml"/>
+        <Style Selector="TextBlock.rate">
+            <Setter Property="Foreground" Value="#F3EDED"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFeatures" Value="+tnum"/>
+        </Style>
+        <Style Selector="TextBlock.head">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="0.6"/>
+        </Style>
+    </Window.Styles>
+
+    <LayoutTransformControl x:Name="Zoom">
+    <Border x:Name="Root" Classes="widget" Padding="14,10,14,10">
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem x:Name="MenuBits" Header="Unité : Mbit/s" ToggleType="Radio" GroupName="unite" Click="OnBits"/>
+                <MenuItem x:Name="MenuBytes" Header="Unité : Mo/s" ToggleType="Radio" GroupName="unite" Click="OnBytes"/>
+                <MenuItem x:Name="MenuNic" Header="Carte réseau"/>
+                <Separator/>
+                <MenuItem x:Name="MenuTopmost" Header="Toujours au premier plan" ToggleType="CheckBox" Click="OnToggleTopmost"/>
+                <MenuItem Header="Opacité">
+                    <MenuItem Header="100 %" Tag="1.0" Click="OnOpacity"/>
+                    <MenuItem Header="85 %" Tag="0.85" Click="OnOpacity"/>
+                    <MenuItem Header="70 %" Tag="0.7" Click="OnOpacity"/>
+                    <MenuItem Header="55 %" Tag="0.55" Click="OnOpacity"/>
+                </MenuItem>
+                <MenuItem x:Name="MenuStartup" Header="Démarrer à l'ouverture de session" ToggleType="CheckBox" Click="OnToggleStartup"/>
+                <Separator/>
+                <MenuItem Header="Réduire" Click="OnMinimize"/>
+                <MenuItem Header="Quitter" Click="OnQuit"/>
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <StackPanel>
+            <!-- En-tête : voyant, titre, carte réseau, ping, boutons -->
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <Ellipse x:Name="Dot" Width="9" Height="9" Fill="#9A8E90" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="RÉSEAU" Classes="title" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" x:Name="NicName" Text="" Foreground="#7A6E70" FontSize="11" Margin="8,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="3" x:Name="Ping" Text="— ms" Foreground="#9A8E90" FontSize="12" FontWeight="SemiBold"
+                           VerticalAlignment="Center" FontFeatures="+tnum" Margin="0,0,4,0"/>
+                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <Button x:Name="PinBtn" Classes="icon" Click="OnToggleTopmost">
+                        <Path Data="M3.5,0.5 L8.5,0.5 M4.5,0.5 L4.5,4.5 L2,7 L10,7 L7.5,4.5 L7.5,0.5 M6,7 L6,11.5"/>
+                    </Button>
+                    <Button Classes="icon" ToolTip.Tip="Réduire" Click="OnMinimize">
+                        <Path Data="M0.5,5.5 L10.5,5.5"/>
+                    </Button>
+                    <Button Classes="icon" ToolTip.Tip="Fermer" Click="OnQuit">
+                        <Path Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Débits -->
+            <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
+                <StackPanel>
+                    <TextBlock Text="↓ RÉCEPTION" Classes="head" Foreground="#E3242B"/>
+                    <TextBlock x:Name="Down" Text="0" Classes="rate"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="↑ ENVOI" Classes="head" Foreground="#FFB347"/>
+                    <TextBlock x:Name="Up" Text="0" Classes="rate"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Courbe de la dernière minute -->
+            <Panel Height="64" Margin="0,6,0,4">
+                <Canvas x:Name="Chart" ClipToBounds="True">
+                    <Path x:Name="AreaDown" Fill="#33E3242B"/>
+                    <Path x:Name="LineDown" Stroke="#E3242B" StrokeThickness="1.6" StrokeJoin="Round"/>
+                    <Path x:Name="LineUp" Stroke="#FFB347" StrokeThickness="1.4" StrokeJoin="Round"/>
+                </Canvas>
+                <TextBlock x:Name="Peak" Foreground="#7A6E70" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+            </Panel>
+
+            <TextBlock x:Name="AppsText" Text="Analyse des connexions…" Foreground="#9A8E90" FontSize="11"
+                       TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+    </Border>
+    </LayoutTransformControl>
+</Window>

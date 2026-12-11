@@ -1,0 +1,5 @@
+# Fichiers lus sous Linux : toujours avec des fins de ligne Unix.
+*.sh text eol=lf
+*.desktop text eol=lf
+*.py text eol=lf
+*.svg text eol=lf

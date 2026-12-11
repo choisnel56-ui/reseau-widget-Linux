@@ -1,0 +1,10 @@
+# Compilation .NET
+bin/
+obj/
+publish/
+*.user
+.vs/
+.idea/
+
+# Paquets générés (publiés à part, dans les « releases »)
+dist/

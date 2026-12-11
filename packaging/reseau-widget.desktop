@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Widget Réseau
+GenericName=Trafic réseau
+Comment=Débit réseau en direct, ping et programmes connectés à Internet
+Exec=reseau-widget
+Icon=reseau-widget
+Terminal=false
+Categories=Network;Monitor;
+Keywords=réseau;débit;ping;internet;network;bandwidth;
+StartupWMClass=reseau-widget
