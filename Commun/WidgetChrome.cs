@@ -18,6 +18,7 @@ public sealed class WidgetSettings
     public int? Top { get; set; }
     public bool Topmost { get; set; } = true;
     public double Opacity { get; set; } = 1.0;
+    public double? Width { get; set; }
     public Dictionary<string, string> Extra { get; set; } = new();
 }
 
@@ -26,11 +27,12 @@ internal sealed partial class WidgetSettingsContext : JsonSerializerContext;
 
 /// <summary>
 /// Comportement commun des widgets : déplacement à la souris, position et réglages retenus,
-/// premier plan, opacité, démarrage automatique à l'ouverture de session et capture d'écran (--capture).
+/// largeur réglable (bord droit), premier plan, opacité, démarrage automatique à l'ouverture de session et capture d'écran (--capture).
 /// </summary>
 public sealed class WidgetChrome
 {
     public const double CaptureScale = 2;
+    public const double MinWidgetWidth = 250, MaxWidgetWidth = 480;
 
     private readonly Window _window;
     private readonly Border _root;
@@ -79,6 +81,8 @@ public sealed class WidgetChrome
             _window.Width *= CaptureScale;
         }
         _root.PointerPressed += OnDrag;
+        _root.PointerMoved += OnResizeMove;
+        _root.PointerReleased += OnResizeEnd;
         _saveLater.Tick += (_, _) => { _saveLater.Stop(); Save(); };
         _window.PositionChanged += (_, _) => { _saveLater.Stop(); _saveLater.Start(); };
         _window.Closing += (_, _) => Save();
@@ -99,9 +103,47 @@ public sealed class WidgetChrome
 
     private void OnDrag(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(_window).Properties.IsLeftButtonPressed)
-            _window.BeginMoveDrag(e);
+        if (!e.GetCurrentPoint(_window).Properties.IsLeftButtonPressed) return;
+        if (NearRightEdge(e))
+        {
+            _resizing = true;
+            _resizeStartX = e.GetPosition(_window).X;
+            _resizeStartW = _window.Width;
+            e.Pointer.Capture(_root);
+            e.Handled = true;
+            return;
+        }
+        _window.BeginMoveDrag(e);
     }
+
+    // ---------- Largeur réglable : tirer le bord droit (le texte garde sa taille) ----------
+
+    private const double ResizeEdge = 8;
+    private bool _resizing;
+    private double _resizeStartX, _resizeStartW;
+    private static readonly Cursor ResizeCursor = new(StandardCursorType.SizeWestEast);
+
+    private bool NearRightEdge(PointerEventArgs e) => e.GetPosition(_root).X >= _root.Bounds.Width - ResizeEdge;
+
+    private void OnResizeMove(object? sender, PointerEventArgs e)
+    {
+        if (_resizing)
+        {
+            _window.Width = Math.Clamp(_resizeStartW + e.GetPosition(_window).X - _resizeStartX, MinWidgetWidth, MaxWidgetWidth);
+            return;
+        }
+        _root.Cursor = NearRightEdge(e) ? ResizeCursor : null;
+    }
+
+    private void OnResizeEnd(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_resizing) return;
+        _resizing = false;
+        e.Pointer.Capture(null);
+        Settings.Width = Math.Round(_window.Width);
+        Save();
+    }
+
 
     // ---------- Premier plan, opacité, réduire, quitter ----------
 
@@ -174,6 +216,7 @@ public sealed class WidgetChrome
 
         _window.Topmost = Settings.Topmost;
         _window.Opacity = Math.Clamp(Settings.Opacity, 0.3, 1.0);
+        if (Settings.Width is double w && w >= MinWidgetWidth && w <= MaxWidgetWidth) _window.Width = w;
         ApplyTopmostVisual();
         if (StartupItem != null) StartupItem.IsChecked = File.Exists(_autostartPath);
 

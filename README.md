@@ -14,6 +14,7 @@ Petit widget de bureau qui affiche le trafic réseau en direct : débit de réce
 - **Programmes connectés** : nombre de connexions ouvertes et programmes qui en ont le plus. La liste complète s'affiche au survol.
 - Unité au choix : Mbit/s (comme les offres des fournisseurs d'accès) ou Mo/s (comme les téléchargements).
 - Clic droit : unité, carte réseau, premier plan, opacité, démarrage automatique à l'ouverture de session, réduire, quitter.
+- Largeur réglable : tirez le bord droit du widget avec la souris (le texte garde sa taille). La largeur est retenue.
 
 ### Différences avec la version Windows
 
@@ -32,11 +33,11 @@ Petit widget de bureau qui affiche le trafic réseau en direct : débit de réce
 1. Téléchargez `reseau-widget_x.y.z_amd64.deb` dans la page **Releases** du dépôt.
 2. Si vous le souhaitez, vérifiez son empreinte SHA-256, indiquée dans la release :
    ```bash
-   sha256sum reseau-widget_1.0.0_amd64.deb
+   sha256sum reseau-widget_1.1.0_amd64.deb
    ```
 3. Installez-le :
    ```bash
-   sudo apt install ./reseau-widget_1.0.0_amd64.deb
+   sudo apt install ./reseau-widget_1.1.0_amd64.deb
    ```
 
 « Widget Réseau » apparaît dans le menu des applications. Pour le désinstaller : `sudo apt remove reseau-widget`.
@@ -44,9 +45,9 @@ Petit widget de bureau qui affiche le trafic réseau en direct : débit de réce
 ### Archive .tar.gz (toutes distributions)
 
 ```bash
-sha256sum reseau-widget-1.0.0-linux-x64.tar.gz      # à comparer avec la release
-tar xzf reseau-widget-1.0.0-linux-x64.tar.gz
-cd reseau-widget-1.0.0-linux-x64
+sha256sum reseau-widget-1.1.0-linux-x64.tar.gz      # à comparer avec la release
+tar xzf reseau-widget-1.1.0-linux-x64.tar.gz
+cd reseau-widget-1.1.0-linux-x64
 ./install.sh            # pour vous seul, sans mot de passe
 # ou : sudo ./install.sh  pour tous les utilisateurs
 ```
@@ -72,7 +73,7 @@ Prérequis : le [SDK .NET 10](https://dotnet.microsoft.com/download) (sous Linux
 
 ```bash
 dotnet publish ReseauWidget.csproj -c Release -r linux-x64 --self-contained -o publish/linux-x64 -p:DebugType=none -p:DebugSymbols=false
-python3 packaging/build_packages.py publish/linux-x64 1.0.0 dist
+python3 packaging/build_packages.py publish/linux-x64 1.1.0 dist
 ```
 
 Le script produit dans `dist/` le paquet `.deb`, l'archive `.tar.gz` et leurs empreintes SHA-256. Il n'a pas besoin de `dpkg-deb` et fonctionne aussi sous Windows.
