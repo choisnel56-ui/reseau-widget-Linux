@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia;
@@ -121,7 +121,8 @@ public sealed class WidgetChrome
     private const double ResizeEdge = 8;
     private bool _resizing;
     private double _resizeStartX, _resizeStartW;
-    private static readonly Cursor ResizeCursor = new(StandardCursorType.SizeWestEast);
+    private static Cursor? _resizeCursor;   // créé à la demande, une fois Avalonia démarré
+    private static Cursor ResizeCursor => _resizeCursor ??= new(StandardCursorType.SizeWestEast);
 
     private bool NearRightEdge(PointerEventArgs e) => e.GetPosition(_root).X >= _root.Bounds.Width - ResizeEdge;
 
